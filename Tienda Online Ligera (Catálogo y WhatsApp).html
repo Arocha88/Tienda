@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Tienda Cuba - Catálogo Online</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES Y ESTILOS BASE (Ultra ligero, sin dependencias externas)
+       ========================================================================== */
+    :root {
+      --primary: #0f766e;       /* Verde esmeralda moderno */
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --whatsapp: #16a34a;
+      --whatsapp-dark: #15803d;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --badge-offer: #f59e0b;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+
+    /* ==========================================================================
+       ENCABEZADO COMPACTO Y BARRA SUPERIOR
+       ========================================================================== */
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--primary);
+      color: white;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Selector de Moneda CUP / USD */
+    .currency-toggle {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .currency-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .currency-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Botón del Carrito */
+    .cart-btn {
+      position: relative;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .cart-btn:active {
+      background: var(--primary-dark);
+      transform: scale(0.98);
+    }
+
+    .cart-badge {
+      background: #ef4444;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+
+    /* Buscador rápido */
+    .search-bar-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px 12px 16px;
+    }
+
+    .search-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 38px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: none;
+      padding: 4px;
+    }
+
+    /* ==========================================================================
+       FILTROS POR CATEGORÍA (Scroll horizontal táctil en móvil)
+       ========================================================================== */
+    .categories-container {
+      max-width: 1100px;
+      margin: 14px auto 6px auto;
+      padding: 0 16px;
+    }
+
+    .categories-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none; /* Firefox */
+    }
+
+    .categories-scroll::-webkit-scrollbar {
+      display: none; /* Chrome/Safari */
+    }
+
+    .cat-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cat-pill.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    /* ==========================================================================
+       CUADRÍCULA DE PRODUCTOS
+       ========================================================================== */
+    .main-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 16px;
+    }
+
+    .results-info {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr); /* 2 columnas en móvil para ver más sin scroll excesivo */
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .products-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .products-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+      }
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease;
+    }
+
+    /* Placeholder visual ultra ligero (0 KB de red, SVG + Degradado CSS) */
+    .product-visual {
+      height: 125px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .product-visual svg {
+      width: 48px;
+      height: 48px;
+      stroke-width: 1.75;
+    }
+
+    .offer-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--badge-offer);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .product-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .product-cat {
+      font-size: 0.72rem;
+      color: var(--primary);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .product-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1.25;
+    }
+
+    .product-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      flex-grow: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--bg);
+      padding-top: 8px;
+    }
+
+    .product-price {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .product-price small {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .add-btn {
+      width: 100%;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid transparent;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .add-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .add-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       CARRITO DESLIZANTE (DRAWER) Y FORMULARIO WHATSAPP
+       ========================================================================== */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 50;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .drawer-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      background: var(--surface);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .cart-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-header h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .close-drawer {
+      background: var(--bg);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drawer-body {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .empty-cart {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-muted);
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cart-item-info {
+      flex-grow: 1;
+    }
+
+    .cart-item-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .cart-item-price {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: var(--surface);
+      border-radius: 6px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .qty-val {
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .remove-item {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      padding: 4px;
+      font-size: 0.85rem;
+    }
+
+    /* Formulario de datos del cliente */
+    .checkout-form {
+      margin-top: 18px;
+      background: var(--bg);
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .checkout-form h3 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    .drawer-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .summary-label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .summary-total {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .whatsapp-btn {
+      width: 100%;
+      background: var(--whatsapp);
+      color: white;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+      transition: background 0.15s ease;
+    }
+
+    .whatsapp-btn:hover {
+      background: var(--whatsapp-dark);
+    }
+
+    /* Notificación Toast (Sin usar alert()) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1e293b;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-lg);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 6px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       ENCABEZADO COMPACTO
+       ======================================================================== -->
+  <header>
+    <div class="header-top">
+      <a href="#" class="brand" id="store-name-display">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+        <span>Tienda Habana</span>
+      </a>
+
+      <div class="header-actions">
+        <!-- Selector rápido de moneda -->
+        <div class="currency-toggle" role="group" aria-label="Seleccionar moneda">
+          <button type="button" class="currency-btn active" id="btn-cup" onclick="setCurrency('CUP')">CUP</button>
+          <button type="button" class="currency-btn" id="btn-usd" onclick="setCurrency('USD')">USD</button>
+        </div>
+
+        <!-- Botón abrir carrito -->
+        <button type="button" class="cart-btn" onclick="toggleCart(true)" aria-label="Abrir carrito">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span class="cart-badge" id="cart-count">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Buscador en tiempo real -->
+    <div class="search-bar-container">
+      <div class="search-wrapper">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="search-input" class="search-input" placeholder="Buscar productos (ej. ventilador, audífonos...)" oninput="handleSearch()">
+        <button type="button" id="clear-search" class="clear-search" onclick="clearSearch()" aria-label="Limpiar búsqueda">&times;</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       FILTROS POR CATEGORÍA
+       ======================================================================== -->
+  <nav class="categories-container" aria-label="Categorías de productos">
+    <div class="categories-scroll" id="category-filters">
+      <button type="button" class="cat-pill active" data-cat="Todos" onclick="selectCategory('Todos', this)">Todos</button>
+      <button type="button" class="cat-pill" data-cat="Ofertas" onclick="selectCategory('Ofertas', this)">🔥 Ofertas</button>
+      <button type="button" class="cat-pill" data-cat="Electrónica" onclick="selectCategory('Electrónica', this)">Electrónica</button>
+      <button type="button" class="cat-pill" data-cat="Hogar" onclick="selectCategory('Hogar', this)">Hogar</button>
+      <button type="button" class="cat-pill" data-cat="Accesorios" onclick="selectCategory('Accesorios', this)">Accesorios</button>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       CATÁLOGO DE PRODUCTOS
+       ======================================================================== -->
+  <main class="main-container">
+    <div class="results-info">
+      <span id="results-count">Mostrando todos los productos</span>
+      <span id="exchange-hint">Precios en Pesos Cubanos (CUP)</span>
+    </div>
+
+    <div class="products-grid" id="products-grid">
+      <!-- Los productos se renderizan dinámicamente con JavaScript -->
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       CARRITO DESLIZANTE (DRAWER)
+       ======================================================================== -->
+  <div class="drawer-overlay" id="drawer-overlay" onclick="toggleCart(false)"></div>
+  
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Carrito de compras">
+    <div class="drawer-header">
+      <h2>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        Tu Pedido
+      </h2>
+      <button type="button" class="close-drawer" onclick="toggleCart(false)" aria-label="Cerrar carrito">&times;</button>
+    </div>
+
+    <div class="drawer-body" id="drawer-body">
+      <!-- Lista de ítems del carrito -->
+      <div id="cart-items-container"></div>
+
+      <!-- Formulario de datos para envío -->
+      <div class="checkout-form" id="checkout-form-section" style="display: none;">
+        <h3>Datos para la entrega</h3>
+        
+        <div class="form-group">
+          <label for="cust-name">Tu Nombre *</label>
+          <input type="text" id="cust-name" class="form-control" placeholder="Ej. Carlos Pérez">
+        </div>
+
+        <div class="form-group">
+          <label for="cust-phone">Teléfono de contacto *</label>
+          <input type="tel" id="cust-phone" class="form-control" placeholder="Ej. 52345678">
+        </div>
+
+        <div class="form-group">
+          <label for="cust-address">Municipio y Dirección *</label>
+          <input type="text" id="cust-address" class="form-control" placeholder="Ej. Plaza, Calle 23 e/ L y M">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="cust-payment">Método de pago</label>
+          <select id="cust-payment" class="form-control">
+            <option value="Efectivo al recibir">Efectivo al recibir</option>
+            <option value="Transfermóvil">Transfermóvil</option>
+            <option value="EnZona">EnZona</option>
+          </select>
+        </div>
+
+        <p class="error-msg" id="form-error">Por favor completa tu nombre, teléfono y dirección.</p>
+      </div>
+    </div>
+
+    <div class="drawer-footer" id="drawer-footer" style="display: none;">
+      <div class="summary-row">
+        <span class="summary-label">Total a pagar:</span>
+        <span class="summary-total" id="cart-total">0 CUP</span>
+      </div>
+      <button type="button" class="whatsapp-btn" onclick="sendWhatsAppOrder()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        Enviar pedido por WhatsApp
+      </button>
+    </div>
+  </aside>
+
+  <!-- Notificación flotante -->
+  <div class="toast" id="toast">Producto agregado</div>
+
+  <!-- ========================================================================
+       LÓGICA DE LA TIENDA (Fácil de editar y personalizar)
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. CONFIGURACIÓN DE TU TIENDA (Edita estos datos con los tuyos)
+       ======================================================================== */
+    const STORE_CONFIG = {
+      name: "Tienda Habana",
+      // Número de WhatsApp con código de país (53 para Cuba) sin el símbolo +
+      whatsappNumber: "5350000000" 
+    };
+
+    // Iconos SVG ligeros para no gastar datos descargando imágenes externas
+    const ICONS = {
+      fan: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Zm0 0c-2.67 2-4 4-4 6a4 4 0 0 0 8 0c0-2-1.33-4-4-6Zm0 0c2.67-2 4-4 4-6a4 4 0 0 0-8 0c0 2 1.33 4 4 6Z"/></svg>`,
+      battery: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"/><line x1="22" x2="22" y1="11" y2="13"/><line x1="6" x2="6" y1="11" y2="13"/><line x1="10" x2="10" y1="11" y2="13"/></svg>`,
+      headphones: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>`,
+      lamp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`,
+      watch: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="6"/><polyline points="12 10 12 12 13 13"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/></svg>`,
+      kitchen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" x2="18" y1="17" y2="17"/></svg>`,
+      bag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+      cable: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1"/><path d="M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9"/><path d="M21 21v-2h-4"/><path d="M3 5h4V3"/><path d="M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3"/></svg>`
+    };
+
+    /* ========================================================================
+       2. CATÁLOGO DE PRODUCTOS (Agrega, edita o elimina productos aquí)
+       ======================================================================== */
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: "Ventilador Recargable 16\"",
+        category: "Hogar",
+        offer: true,
+        desc: "Batería de larga duración (hasta 8h), 3 velocidades y luz LED integrada.",
+        priceCUP: 24500,
+        priceUSD: 75,
+        color: "linear-gradient(135deg, #0d9488, #115e59)",
+        icon: ICONS.fan
+      },
+      {
+        id: 2,
+        name: "PowerBank 20,000 mAh",
+        category: "Electrónica",
+        offer: true,
+        desc: "Carga rápida doble salida USB + Tipo C, pantalla digital de porcentaje.",
+        priceCUP: 8500,
+        priceUSD: 26,
+        color: "linear-gradient(135deg, #2563eb, #1e40af)",
+        icon: ICONS.battery
+      },
+      {
+        id: 3,
+        name: "Audífonos Inalámbricos Pro",
+        category: "Accesorios",
+        offer: false,
+        desc: "Estuche de carga magnético, manos libres y sonido nítido Bluetooth 5.3.",
+        priceCUP: 4200,
+        priceUSD: 13,
+        color: "linear-gradient(135deg, #7c3aed, #4c1d95)",
+        icon: ICONS.headphones
+      },
+      {
+        id: 4,
+        name: "Bombillo LED Recargable 15W",
+        category: "Hogar",
+        offer: false,
+        desc: "Se enciende automáticamente al irse la corriente. Incluye gancho portátil.",
+        priceCUP: 1800,
+        priceUSD: 5.5,
+        color: "linear-gradient(135deg, #d97706, #92400e)",
+        icon: ICONS.lamp
+      },
+      {
+        id: 5,
+        name: "Reloj Inteligente Deportivo",
+        category: "Accesorios",
+        offer: true,
+        desc: "Notificaciones de WhatsApp, contador de pasos, resistente a salpicaduras.",
+        priceCUP: 6800,
+        priceUSD: 21,
+        color: "linear-gradient(135deg, #059669, #065f46)",
+        icon: ICONS.watch
+      },
+      {
+        id: 6,
+        name: "Olla Arrocera Multiusos 1.8L",
+        category: "Hogar",
+        offer: false,
+        desc: "Recubrimiento antiadherente, función mantener caliente y vaporera.",
+        priceCUP: 14500,
+        priceUSD: 45,
+        color: "linear-gradient(135deg, #dc2626, #991b1b)",
+        icon: ICONS.kitchen
+      },
+      {
+        id: 7,
+        name: "Mochila Impermeable Laptop",
+        category: "Accesorios",
+        offer: false,
+        desc: "Compartimento acolchado hasta 15.6\", puerto USB externo y tela resistente.",
+        priceCUP: 7200,
+        priceUSD: 22,
+        color: "linear-gradient(135deg, #334155, #0f172a)",
+        icon: ICONS.bag
+      },
+      {
+        id: 8,
+        name: "Cable Carga Rápida 3 en 1",
+        category: "Electrónica",
+        offer: false,
+        desc: "Reforzado en nylon trenzado: Tipo C, Micro USB y Lightning en un solo cable.",
+        priceCUP: 1200,
+        priceUSD: 4,
+        color: "linear-gradient(135deg, #0284c7, #075985)",
+        icon: ICONS.cable
+      }
+    ];
+
+    /* ========================================================================
+       3. ESTADO DE LA APLICACIÓN
+       ======================================================================== */
+    let currentCurrency = 'CUP'; // 'CUP' o 'USD'
+    let currentCategory = 'Todos';
+    let searchQuery = '';
+    let cart = []; // { id, qty }
+
+    // Inicializar al cargar
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelector('#store-name-display span').textContent = STORE_CONFIG.name;
+      document.title = `${STORE_CONFIG.name} - Catálogo Online`;
+      loadCartFromStorage();
+      renderProducts();
+      updateCartUI();
+    });
+
+    /* ========================================================================
+       4. FORMATEO DE PRECIOS Y MONEDA
+       ======================================================================== */
+    function formatPrice(product) {
+      if (currentCurrency === 'CUP') {
+        return `${product.priceCUP.toLocaleString('es-ES')} CUP`;
+      } else {
+        return `$${product.priceUSD.toFixed(2)} USD`;
+      }
+    }
+
+    function getUnitPrice(product) {
+      return currentCurrency === 'CUP' ? product.priceCUP : product.priceUSD;
+    }
+
+    function setCurrency(currency) {
+      currentCurrency = currency;
+      document.getElementById('btn-cup').classList.toggle('active', currency === 'CUP');
+      document.getElementById('btn-usd').classList.toggle('active', currency === 'USD');
+      document.getElementById('exchange-hint').textContent = 
+        currency === 'CUP' ? 'Precios en Pesos Cubanos (CUP)' : 'Precios en Dólares (USD)';
+      
+      renderProducts();
+      updateCartUI();
+    }
+
+    /* ========================================================================
+       5. FILTRADO Y RENDERIZADO DE PRODUCTOS
+       ======================================================================== */
+    function selectCategory(category, btnElement) {
+      currentCategory = category;
+      document.querySelectorAll('.cat-pill').forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
+      renderProducts();
+    }
+
+    function handleSearch() {
+      const input = document.getElementById('search-input');
+      searchQuery = input.value.trim().toLowerCase();
+      document.getElementById('clear-search').style.display = searchQuery ? 'block' : 'none';
+      renderProducts();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      searchQuery = '';
+      document.getElementById('clear-search').style.display = 'none';
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      const countLabel = document.getElementById('results-count');
+
+      const filtered = PRODUCTS.filter(p => {
+        const matchesCat = 
+          currentCategory === 'Todos' || 
+          (currentCategory === 'Ofertas' && p.offer) || 
+          p.category === currentCategory;
+
+        const matchesSearch = 
+          p.name.toLowerCase().includes(searchQuery) || 
+          p.desc.toLowerCase().includes(searchQuery) ||
+          p.category.toLowerCase().includes(searchQuery);
+
+        return matchesCat && matchesSearch;
+      });
+
+      countLabel.textContent = `${filtered.length} producto${filtered.length === 1 ? '' : 's'} disponible${filtered.length === 1 ? '' : 's'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--text-muted);">
+            <p style="font-weight: 700; margin-bottom: 6px;">No encontramos productos con ese filtro</p>
+            <p style="font-size: 0.85rem;">Prueba buscando otra palabra o selecciona "Todos".</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(product => `
+        <article class="product-card">
+          <div class="product-visual" style="background: ${product.color};">
+            ${product.offer ? '<span class="offer-tag">Oferta</span>' : ''}
+            ${product.icon}
+          </div>
+          <div class="product-body">
+            <span class="product-cat">${product.category}</span>
+            <h3 class="product-title">${product.name}</h3>
+            <p class="product-desc">${product.desc}</p>
+            <div class="product-footer">
+              <div class="product-price">${formatPrice(product)}</div>
+              <button type="button" class="add-btn" onclick="addToCart(${product.id})">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Agregar
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    /* ========================================================================
+       6. GESTIÓN DEL CARRITO DE COMPRAS
+       ======================================================================== */
+    function saveCartToStorage() {
+      try {
+        localStorage.setItem('cuba_store_cart', JSON.stringify(cart));
+      } catch (e) {}
+    }
+
+    function loadCartFromStorage() {
+      try {
+        const saved = localStorage.getItem('cuba_store_cart');
+        if (saved) cart = JSON.parse(saved);
+      } catch (e) {
+        cart = [];
+      }
+    }
+
+    function addToCart(productId) {
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: productId, qty: 1 });
+      }
+      saveCartToStorage();
+      updateCartUI();
+      
+      const prod = PRODUCTS.find(p => p.id === productId);
+      showToast(`✓ ${prod.name} agregado`);
+    }
+
+    function changeQty(productId, delta) {
+      const index = cart.findIndex(item => item.id === productId);
+      if (index === -1) return;
+
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      saveCartToStorage();
+      updateCartUI();
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(item => item.id !== productId);
+      saveCartToStorage();
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cart-count').textContent = totalItems;
+
+      const container = document.getElementById('cart-items-container');
+      const formSection = document.getElementById('checkout-form-section');
+      const footer = document.getElementById('drawer-footer');
+      const totalEl = document.getElementById('cart-total');
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="empty-cart">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 10px; opacity: 0.5;"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            <p style="font-weight: 700; color: var(--text);">Tu carrito está vacío</p>
+            <p style="font-size: 0.85rem; margin-top: 4px;">Agrega productos del catálogo para hacer tu pedido.</p>
+          </div>
+        `;
+        formSection.style.display = 'none';
+        footer.style.display = 'none';
+        return;
+      }
+
+      let totalAmount = 0;
+
+      container.innerHTML = cart.map(item => {
+        const product = PRODUCTS.find(p => p.id === item.id);
+        if (!product) return '';
+        const unitPrice = getUnitPrice(product);
+        const subtotal = unitPrice * item.qty;
+        totalAmount += subtotal;
+
+        const formattedSub = currentCurrency === 'CUP' 
+          ? `${subtotal.toLocaleString('es-ES')} CUP` 
+          : `$${subtotal.toFixed(2)} USD`;
+
+        return `
+          <div class="cart-item">
+            <div class="cart-item-info">
+              <div class="cart-item-title">${product.name}</div>
+              <div class="cart-item-price">${formatPrice(product)} c/u &bull; <strong>${formattedSub}</strong></div>
+            </div>
+            <div class="qty-controls">
+              <button type="button" class="qty-btn" onclick="changeQty(${product.id}, -1)" aria-label="Restar">&minus;</button>
+              <span class="qty-val">${item.qty}</span>
+              <button type="button" class="qty-btn" onclick="changeQty(${product.id}, 1)" aria-label="Sumar">+</button>
+            </div>
+            <button type="button" class="remove-item" onclick="removeFromCart(${product.id})" aria-label="Eliminar">&times;</button>
+          </div>
+        `;
+      }).join('');
+
+      totalEl.textContent = currentCurrency === 'CUP' 
+        ? `${totalAmount.toLocaleString('es-ES')} CUP` 
+        : `$${totalAmount.toFixed(2)} USD`;
+
+      formSection.style.display = 'block';
+      footer.style.display = 'block';
+    }
+
+    function toggleCart(open) {
+      const overlay = document.getElementById('drawer-overlay');
+      const drawer = document.getElementById('cart-drawer');
+      if (open) {
+        overlay.classList.add('open');
+        drawer.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      } else {
+        overlay.classList.remove('open');
+        drawer.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    }
+
+    /* ========================================================================
+       7. GENERAR Y ENVIAR PEDIDO POR WHATSAPP
+       ======================================================================== */
+    function sendWhatsAppOrder() {
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const address = document.getElementById('cust-address').value.trim();
+      const payment = document.getElementById('cust-payment').value;
+      const errorEl = document.getElementById('form-error');
+
+      if (!name || !phone || !address) {
+        errorEl.style.display = 'block';
+        return;
+      }
+      errorEl.style.display = 'none';
+
+      let totalAmount = 0;
+      let itemsLines = '';
+
+      cart.forEach(item => {
+        const product = PRODUCTS.find(p => p.id === item.id);
+        if (!product) return;
+        const unitPrice = getUnitPrice(product);
+        const subtotal = unitPrice * item.qty;
+        totalAmount += subtotal;
+
+        const subText = currentCurrency === 'CUP' 
+          ? `${subtotal.toLocaleString('es-ES')} CUP` 
+          : `$${subtotal.toFixed(2)} USD`;
+
+        itemsLines += `• ${item.qty}x ${product.name} (${subText})\n`;
+      });
+
+      const totalText = currentCurrency === 'CUP' 
+        ? `${totalAmount.toLocaleString('es-ES')} CUP` 
+        : `$${totalAmount.toFixed(2)} USD`;
+
+      const message = 
+`🛒 *NUEVO PEDIDO - ${STORE_CONFIG.name.toUpperCase()}*
+
+*Productos:*
+${itemsLines}
+💰 *Total (${currentCurrency}):* ${totalText}
+
+👤 *Datos del Cliente:*
+• Nombre: ${name}
+• Teléfono: ${phone}
+• Dirección: ${address}
+• Pago: ${payment}`;
+
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodedMessage}`;
+
+      window.open(whatsappUrl, '_blank');
+    }
+
+    /* ========================================================================
+       8. UTILIDAD TOAST
+       ======================================================================== */
+    let toastTimeout;
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
